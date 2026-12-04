@@ -208,15 +208,18 @@ All documents and questions are drafted first, then reviewed question by questio
 | Module | Responsibility |
 |---|---|
 | `config.py` | `EvalConfig`: target, dataset, top_k, chunk_size, overlap, repeats, concurrency, judge model (from `EVAL_JUDGE_MODEL`, defaulting to the app's `CHAT_MODEL`), max model calls per question (default 8), per-question timeout (default 90 s), refusal phrase ("I cannot find this information"). |
-| `index.py` | Builds the eval index in a separate `ragdemo_eval` database. It uses the app's own `read_files`, `chunk_text`, `batch_embeddings`, and `store_embedding`. The index is keyed by a hash of the corpus plus chunk settings and rebuilt when that changes. |
+| `meta.py` | Run metadata that needs no app imports: the dataset fingerprint (dataset, corpus, and `evals/dataset.py`), git state, and the database-name guard (only names ending in `_eval` or `_test`). |
+| `index.py` | Builds the eval index in a separate `ragdemo_eval` database. It uses the app's own `read_files`, `chunk_text`, `batch_embeddings`, and `store_embedding`, and stores each chunk under its file name. The index is keyed by a hash of the corpus plus chunk settings and rebuilt when that changes, or when the chunk table is empty. |
 | `instrumented_client.py` | Wraps `AsyncOpenAI`. It forwards every call unchanged, records tokens (from `usage`) and latency per question, and raises `CallLimitExceeded` when a question passes the model-call limit. |
 | `targets.py` | Two targets with a shared result type (`answer`, `retrieved_sources` as ordered document names, `retrieved_context`, `tool_calls`, `latency_ms`, `tokens`, `error`). `agent` calls `run_agent`. `single_shot` calls `search_similar_chunks`, `build_prompt`, and `generate_answer`, the non-streaming equivalent of `/chat/stream`. Source document names are parsed from the `Source: <path>` prefix and reduced to the file name. |
 | `scorers.py` | Code-based checks (below). Pure functions, unit-tested. |
 | `judge.py` | Grading-model scoring (below). Prompt building and reply parsing are unit-tested with `FakeOpenAI`. |
-| `run.py` | Command-line entry point. Runs the dataset against one target with bounded concurrency and repeats, then writes a results file. |
+| `summary.py` | Pass rate and metrics overall and by category (mean, min, max across repeats), totals, and latency percentiles. Pure functions. |
+| `harness.py` | Orchestration: index, ask every question with bounded concurrency and repeats, score, grade, and assemble the results document. Imports the app. |
+| `run.py` | Command-line entry point. Points the app at the eval database before anything imports it, runs `harness.run_eval`, then writes a results file. |
 | `report.py` | Renders a Markdown summary for one run. |
 | `compare.py` | Compares two runs: metric changes, plus questions that flipped between pass and fail. |
-| `calibrate.py` | Runs the grading model on `datasets/judge_calibration_v1.jsonl` (about 12 hand-labeled answer and verdict pairs) and reports how often it agrees with the labels. |
+| `calibrate.py` | Runs the correctness rubric on `datasets/judge_calibration_v1.jsonl` (12 hand-labeled answers covering scores 0, 1, and 2) and reports how often it agrees with the labels. |
 
 ### Code-based checks
 
@@ -239,7 +242,7 @@ Two rubrics. Each returns JSON `{"score": 0 | 1 | 2, "reason": "..."}` at temper
 - **Correctness:** compares the answer to the reference answer, judging only what the question asks. 2 = fully correct, 1 = partly correct or missing a detail the question asks for, 0 = wrong or contradicts the reference.
 - **Grounding:** checks every claim in the answer against the retrieved context. 2 = all supported, 1 = a minor unsupported detail, 0 = a material unsupported claim.
 
-Both rubrics are skipped for `unanswerable` questions, which are scored by refusal alone. A reply that cannot be parsed is retried once, then recorded as `judge_error` and counted as a failure.
+Both rubrics are skipped for `unanswerable` questions, which are scored by refusal alone. For those, a third rubric reports `declined` (1 if the answer declines in any wording, 0 if it answers anyway). It is informational and never part of the pass rule, but it separates "declined in other words" from "made something up". A reply that cannot be parsed is retried once, then recorded as `judge_error`, which fails an answerable question. On an unanswerable question it only blanks the `declined` signal. Grading is skipped when the target itself errored.
 
 ### Pass definition
 

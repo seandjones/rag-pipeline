@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/seandjones/rag-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/seandjones/rag-pipeline/actions/workflows/ci.yml)
 
-A production-ready Retrieval-Augmented Generation (RAG) system with an agentic loop. The LLM autonomously decides when to search the knowledge base, how many times, and with what queries — then synthesizes a grounded answer. Documents are ingested asynchronously into a pgvector-backed PostgreSQL store.
+A personal project: a Retrieval-Augmented Generation (RAG) system with an agentic loop. The LLM autonomously decides when to search the knowledge base, how many times, and with what queries, then synthesizes a grounded answer. Documents are ingested asynchronously into a pgvector-backed PostgreSQL store.
 
 **Stack:** FastAPI · AsyncOpenAI · SQLAlchemy async · asyncpg · pgvector · React 19 · TypeScript · Redux Toolkit · Vite
 
@@ -27,7 +27,7 @@ backend/            FastAPI async API
       embeddings.py Async OpenAI embedding calls (batched)
       retrieval.py  pgvector similarity search + CRUD
       generation.py Async LLM completion + SSE streaming
-      agent.py      Agentic loop — vector_search + list_documents tools
+      agent.py      Agentic loop: vector_search + list_documents tools
     routers/
       ingest.py     POST /ingest/local  (background task + job status)
       chat.py       POST /chat  |  POST /chat/stream (SSE)
@@ -51,7 +51,7 @@ docker-compose.prod.yml   Production (compiled builds, persistent DB volume)
 ## Quick start (development)
 
 ```bash
-cp backend/.env.example backend/.env   # first time only — add your OPENAI_API_KEY
+cp backend/.env.example backend/.env   # first time only; add your OPENAI_API_KEY
 ```
 
 ### Port conflicts
@@ -117,7 +117,7 @@ The Vite dev server proxies `/api/*` → `http://localhost:8002` automatically.
 
 ---
 
-## Docker — Backend only
+## Docker: Backend only
 
 ```bash
 cd backend
@@ -138,7 +138,7 @@ docker run -d --rm \
   rag-backend:prod
 ```
 
-## Docker — Frontend only
+## Docker: Frontend only
 
 ```bash
 cd frontend
@@ -212,7 +212,7 @@ Tests marked `it.fails` document known bugs. They pass while the bug exists and 
 | `EMBEDDING_MODEL` | `text-embedding-3-small` | OpenAI embedding model |
 | `CHAT_MODEL` | `gpt-4o-mini` | OpenAI chat model |
 
-### Root `.env` — compose port overrides (all optional)
+### Root `.env`: compose port overrides (all optional)
 
 | Variable | Default | Description |
 |---|---|---|
@@ -227,7 +227,7 @@ Tests marked `it.fails` document known bugs. They pass while the bug exists and 
 
 | Method | Path | Description |
 |---|---|---|
-| `POST` | `/ingest/local` | Start async ingestion job — returns `job_id` |
+| `POST` | `/ingest/local` | Start async ingestion job; returns `job_id` |
 | `GET` | `/ingest/jobs/{job_id}` | Poll ingestion job status |
 | `POST` | `/chat` | Agentic RAG chat (full JSON response) |
 | `POST` | `/chat/stream` | Server-Sent Events streaming chat |
@@ -260,7 +260,7 @@ curl -X POST http://localhost:8002/chat \
 
 ## Production deployment (cloud)
 
-Frontend and backend are **independently deployable** — neither references the other at build time.
+Frontend and backend are **independently deployable**: neither references the other at build time.
 
 ```bash
 # Build and push
@@ -270,8 +270,8 @@ docker push ghcr.io/<org>/rag-backend:latest
 docker push ghcr.io/<org>/rag-frontend:latest
 ```
 
-- **Backend** — deploy to ECS, Cloud Run, Fly.io, or Kubernetes. Set `OPENAI_API_KEY` and `DATABASE_URL` as secrets.
-- **Frontend** — deploy the nginx container, setting `NGINX_BACKEND_URL` to the backend's public URL; or build with `VITE_API_URL=https://api.yourdomain.com npm run build` and host the `dist/` folder on any static CDN.
+- **Backend:** deploy to ECS, Cloud Run, Fly.io, or Kubernetes. Set `OPENAI_API_KEY` and `DATABASE_URL` as secrets.
+- **Frontend:** deploy the nginx container, setting `NGINX_BACKEND_URL` to the backend's public URL; or build with `VITE_API_URL=https://api.yourdomain.com npm run build` and host the `dist/` folder on any static CDN.
 - Add your frontend domain to the `allow_origins` list in `backend/app/main.py` if deploying them on different domains.
 
 ---

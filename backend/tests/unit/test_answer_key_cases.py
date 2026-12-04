@@ -35,6 +35,8 @@ CORRECT = [
     ("md-08", "Vendors cannot use shared accounts; destruction is certified within 60 days."),
     ("md-08", "Within 60 days. No: shared accounts are only allowed as break-glass accounts."),
     ("md-08", "Vendors aren\u2019t allowed shared accounts; destruction is certified in 60 days."),
+    ("md-08", "Vendors cannot have shared accounts; destruction is certified within 60 days."),
+    ("md-08", "Vendors must not share accounts, and destruction is certified within 60 days."),
 ]
 
 WRONG = [
@@ -45,6 +47,7 @@ WRONG = [
     ("vc-01", "Semi-annually."),
     ("vc-02", "Access is revoked within 24 hours."),
     ("vc-02", "There is a 72-hour window to revoke access, or 4 hours for urgent cases."),
+    ("vc-03", "Passwords must be changed every 14 days."),
     ("vc-04", "Every 90 days."),
     ("vc-04", "On a 90-day cycle, or when compromised."),
     ("vc-04", "Rotated annually or immediately when compromise is suspected."),
@@ -54,6 +57,10 @@ WRONG = [
     ("md-08", "Shared accounts are prohibited for vendors."),
     ("md-08", "I can't find anything about shared accounts, but destruction is due in 60 days."),
     ("md-08", "Data must not be kept past 60 days. Vendors may use shared accounts with approval."),
+    ("md-08", "Destroy data within 60 days. The vendor cannot use the data afterwards."),
+    ("md-08", "Within 60 days. Retention beyond that is not allowed. Shared accounts are fine."),
+    ("md-08", "Vendors can use shared accounts. Retaining data past 60 days is prohibited."),
+    ("md-08", "Within 60 days. Shared accounts are not prohibited for vendors."),
 ]
 
 
